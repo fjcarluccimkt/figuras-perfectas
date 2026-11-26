@@ -281,15 +281,25 @@
         P A R A L E I A
       </a>
 
-      <!-- Botón derecha: Web Oficial -->
-      <a id="nav-website-link"
-         href="https://paraleia.vercel.app/"
-         target="_blank"
-         rel="noopener noreferrer"
-         class="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-cream hover:text-moon-300 border border-cream/20 hover:border-moon-400/60 bg-night-950/55 transition-all inline-flex items-center gap-1.5 shrink-0">
-        <span>Web Oficial</span>
-        <span aria-hidden="true" class="text-moon-400">↗</span>
-      </a>
+      <!-- Enlaces derecha: Novedades + Web Oficial -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <a href="#novedades"
+           class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-moon-300 hover:text-cream border border-moon-400/35 hover:border-moon-400/75 bg-moon-400/10 transition-all inline-flex items-center gap-1.5 shrink-0">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>Novedades</span>
+        </a>
+
+        <a id="nav-website-link"
+           href="https://paraleia.vercel.app/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-cream hover:text-moon-300 border border-cream/20 hover:border-moon-400/60 bg-night-950/55 transition-all inline-flex items-center gap-1.5 shrink-0">
+          <span>Web Oficial</span>
+          <span aria-hidden="true" class="text-moon-400">↗</span>
+        </a>
+      </div>
     </nav>
   </header>
 
@@ -517,6 +527,61 @@
             </div>
 
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         3.5. REGISTRO DE NOVEDADES (PRÓXIMOS SINGLES Y SHOWS ANTES QUE NADIE)
+         ======================================================================= -->
+    <section id="novedades" aria-labelledby="newsletter-heading" class="scroll-mt-24 mt-14 sm:mt-20">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 border border-moon-400/20 shadow-2xl relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-24 -right-20 w-64 h-64 rounded-full bg-moon-400/10 blur-3xl" aria-hidden="true"></div>
+
+        <div class="relative max-w-xl mx-auto text-center">
+          <span class="font-brand text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-moon-300 font-semibold">
+            Lista exclusiva · Antes que nadie
+          </span>
+          <h2 id="newsletter-heading" class="font-hand text-5xl sm:text-6xl font-bold text-cream mt-1 mb-2.5 leading-tight drop-shadow-[0_4px_18px_rgba(245,158,66,0.2)]">
+            Enterate primero
+          </h2>
+          <p class="text-xs sm:text-sm text-cream/80 leading-relaxed mb-6">
+            Registrá tu mail para enterarte de los próximos singles, lanzamientos y fechas de shows de <span class="text-moon-300 font-semibold">PARALEIA</span> antes que nadie.
+          </p>
+
+          <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <!-- Web3Forms Access Key de PARALEIA (enruta directo a infoparaleia@gmail.com) -->
+            <input type="hidden" name="access_key" value="127d739e-74e6-4476-b8c0-5b7bc81ee5d2" />
+            <input type="hidden" name="subject" value="Nuevo registro de novedades — Figuras Perfectas (PARALEIA)" />
+            <input type="hidden" name="from_name" value="PARALEIA · Figuras Perfectas" />
+            <input type="hidden" name="message" value="Quiero registrar mi mail para recibir novedades, próximos singles y fechas de shows de PARALEIA antes que nadie." />
+            <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+            <label for="newsletter-email" class="sr-only">Tu correo electrónico</label>
+            <input id="newsletter-email"
+                   name="email"
+                   type="email"
+                   required
+                   autocomplete="email"
+                   placeholder="tuemail@ejemplo.com"
+                   class="flex-1 min-h-[52px] rounded-2xl px-4 py-3 bg-night-950/80 border border-cream/20 focus:border-moon-400 focus:outline-none focus:ring-2 focus:ring-moon-400/25 text-sm text-cream placeholder:text-cream/40 transition-all" />
+
+            <button id="newsletter-submit"
+                    type="submit"
+                    class="btn-amber min-h-[52px] rounded-2xl px-6 py-3.5 text-sm font-bold tracking-wide shrink-0 inline-flex items-center justify-center gap-2">
+              <span>Registrarme</span>
+            </button>
+          </form>
+
+          <p id="newsletter-status" class="text-xs mt-3 min-h-[18px] text-cream/75" role="status" aria-live="polite"></p>
+
+          <p class="text-[11px] text-cream/50 mt-2">
+            O escribinos directo a
+            <a href="mailto:infoparaleia@gmail.com?subject=Quiero%20recibir%20novedades%20de%20PARALEIA&body=Hola%20PARALEIA%2C%20quiero%20registrar%20mi%20mail%20para%20enterarme%20de%20pr%C3%B3ximos%20singles%20y%20shows%20antes%20que%20nadie."
+               class="text-moon-300/90 hover:text-cream underline underline-offset-2 transition-colors">
+              infoparaleia@gmail.com
+            </a>
+          </p>
         </div>
       </div>
     </section>
@@ -1836,6 +1901,51 @@
     }
 
     // =========================================================================
+    // 8. REGISTRO DE NOVEDADES (WEB3FORMS -> infoparaleia@gmail.com)
+    // =========================================================================
+    function initNewsletterForm() {
+      const form = document.getElementById("newsletter-form");
+      const status = document.getElementById("newsletter-status");
+      const submitBtn = document.getElementById("newsletter-submit");
+      if (!form || !status || !submitBtn) return;
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const emailInput = document.getElementById("newsletter-email");
+        const email = emailInput ? emailInput.value.trim() : "";
+        if (!email) return;
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add("opacity-70", "cursor-wait");
+        status.className = "text-xs mt-3 min-h-[18px] text-cream/75";
+        status.textContent = "Registrando tu mail…";
+
+        try {
+          const res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: new FormData(form)
+          });
+          const data = await res.json();
+          if (data && data.success) {
+            status.className = "text-xs mt-3 min-h-[18px] text-moon-300 font-medium";
+            status.textContent = "¡Listo! Ya estás en la lista para enterarte antes que nadie.";
+            showToast("¡Mail registrado! Te avisamos antes que nadie.");
+            form.reset();
+          } else {
+            throw new Error("submit_failed");
+          }
+        } catch (err) {
+          status.className = "text-xs mt-3 min-h-[18px] text-red-300";
+          status.textContent = "No pudimos enviarlo ahora. Probá de nuevo o escribinos a infoparaleia@gmail.com.";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("opacity-70", "cursor-wait");
+        }
+      });
+    }
+
+    // =========================================================================
     // ARRANQUE PRINCIPAL
     // =========================================================================
     window.addEventListener("load", () => {
@@ -1847,6 +1957,7 @@
       initFilmGrainOverlay();
       initPostalStudio();
       initAssetLoaders();
+      initNewsletterForm();
 
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
