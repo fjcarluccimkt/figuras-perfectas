@@ -317,9 +317,13 @@
           </span>
         </div>
 
-        <!-- Título y banda -->
-        <h1 id="hero-title" class="font-hand text-6xl sm:text-7xl xl:text-8xl font-bold text-cream drop-shadow-[0_6px_26px_rgba(245,158,66,0.22)] leading-[0.94] mb-2">
-          Figuras Perfectas
+        <!-- Título (tipografía original de portada) y banda -->
+        <h1 id="hero-title" class="mb-3 flex justify-center lg:justify-start">
+          <img src="./titulo-figuras-perfectas.png"
+               alt="Figuras Perfectas"
+               width="802"
+               height="429"
+               class="w-[260px] sm:w-[350px] lg:w-[400px] xl:w-[445px] h-auto select-none drop-shadow-[0_6px_26px_rgba(245,158,66,0.25)]" />
         </h1>
         <p class="font-brand text-xs sm:text-sm font-medium tracking-[0.5em] uppercase text-moon-300/90 pl-[0.5em] lg:pl-0">
           P A R A L E I A
@@ -464,23 +468,26 @@
               <span class="font-brand block text-xs tracking-[0.22em] uppercase text-cream/80 font-semibold mb-3">
                 3. Estilo visual
               </span>
-              <div class="grid grid-cols-3 gap-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <button type="button" data-mood="analog"
                         class="mood-btn min-h-[68px] rounded-2xl p-3 text-center border transition-all">
-                  <span class="w-6 h-6 rounded-full mx-auto mb-1.5 block bg-gradient-to-tr from-[#e8412c] via-[#092c3c] to-[#f59e42] border border-cream/30"></span>
+                  <span class="w-6 h-6 rounded-full mx-auto mb-1.5 block bg-gradient-to-tr from-[#092c3c] via-[#f59e42] to-[#ffd28e] border border-cream/30 shadow-[0_0_10px_rgba(245,158,66,0.45)]"></span>
                   <span class="block text-xs font-medium">Analógico</span>
+                </button>
+                <button type="button" data-mood="cold"
+                        class="mood-btn min-h-[68px] rounded-2xl p-3 text-center border transition-all">
+                  <span class="w-6 h-6 rounded-full mx-auto mb-1.5 block bg-gradient-to-tr from-[#05182d] via-[#4ea4e8] to-[#dff2ff] border border-sky-200/45 shadow-[0_0_10px_rgba(126,200,255,0.5)]"></span>
+                  <span class="block text-xs font-medium">Luna Fría</span>
+                </button>
+                <button type="button" data-mood="red"
+                        class="mood-btn min-h-[68px] rounded-2xl p-3 text-center border transition-all">
+                  <span class="w-6 h-6 rounded-full mx-auto mb-1.5 block bg-gradient-to-tr from-[#1b070b] via-[#c92020] to-[#ff6b57] border border-red-300/40 shadow-[0_0_10px_rgba(235,56,44,0.55)]"></span>
+                  <span class="block text-xs font-medium">Luna Roja</span>
                 </button>
                 <button type="button" data-mood="nocturne"
                         class="mood-btn min-h-[68px] rounded-2xl p-3 text-center border transition-all">
-                  <span class="w-6 h-6 rounded-full mx-auto mb-1.5 block bg-gradient-to-tr from-[#031018] via-[#062230] to-[#ff7e33] border border-cream/30"></span>
+                  <span class="w-6 h-6 rounded-full mx-auto mb-1.5 block bg-gradient-to-tr from-[#020a12] via-[#0c2738] to-[#e6c48c] border border-cream/25 shadow-[0_0_10px_rgba(230,196,140,0.3)]"></span>
                   <span class="block text-xs font-medium">Nocturno</span>
-                </button>
-                <button type="button" data-mood="polaroid"
-                        class="mood-btn min-h-[68px] rounded-2xl p-3 text-center border transition-all">
-                  <span class="w-6 h-6 rounded-md mx-auto mb-1.5 block bg-cream border-2 border-night-800 relative">
-                    <span class="absolute inset-x-1 top-1 bottom-2 bg-night-800 rounded-[2px]"></span>
-                  </span>
-                  <span class="block text-xs font-medium">Polaroid</span>
                 </button>
               </div>
             </div>
@@ -604,7 +611,7 @@
     const state = {
       selectedLyric: 0,
       format: "story",       // "story" (1080x1920) | "post" (1080x1080)
-      mood: "analog",        // "analog" | "nocturne" | "polaroid"
+      mood: "analog",        // "analog" | "cold" | "red" | "nocturne"
       heroCoverImg: null,
       postcardBgImg: null,
       pointer: { x: 0.5, y: 0.5, active: false }
@@ -1167,16 +1174,185 @@
       ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
     }
 
-    function drawCleanPostcardBackdrop(ctx, W, H, isStory, isNocturne) {
+    const filteredBackdropCache = {};
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      let h = 0, s = 0;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return [h, s, l];
+    }
+
+    function hslToRgb(h, s, l) {
+      if (s === 0) {
+        const v = Math.round(l * 255);
+        return [v, v, v];
+      }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      const hue2rgb = (t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      return [
+        Math.round(hue2rgb(h + 1 / 3) * 255),
+        Math.round(hue2rgb(h) * 255),
+        Math.round(hue2rgb(h - 1 / 3) * 255)
+      ];
+    }
+
+    function getFilteredBackdropCanvas(img, mood) {
+      if (mood === "analog") return img;
+      if (filteredBackdropCache[mood]) return filteredBackdropCache[mood];
+
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext("2d");
+      octx.drawImage(img, 0, 0, w, h);
+
+      // Coordenadas relativas de la luna en fondo-postal.png (892.5 / 1080, 253.5 / 1920)
+      const moonCx = w * 0.8264;
+      const moonCy = h * 0.1320;
+      const moonR = w * 0.088;
+
+      try {
+        const imgData = octx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const r = d[idx];
+            const g = d[idx + 1];
+            const b = d[idx + 2];
+
+            const [hh, ss, ll] = rgbToHsl(r, g, b);
+            const deg = hh * 360;
+            // Detecta píxeles cálidos (luna naranja, piso iluminado, reflejos cálidos)
+            const warmDist = Math.min(Math.abs(deg - 28), 360 - Math.abs(deg - 28));
+            const warmWeight = warmDist < 52 ? (1 - warmDist / 52) * Math.min(1, ss * 1.65) : 0;
+
+            const dx = x - moonCx;
+            const dy = y - moonCy;
+            const distMoon = Math.sqrt(dx * dx + dy * dy);
+            const inMoon = distMoon < moonR * 1.18 ? Math.max(0, Math.min(1, 1 - (distMoon - moonR * 0.82) / (moonR * 0.36))) : 0;
+
+            let nh = hh, ns = ss, nl = ll;
+
+            if (mood === "cold") {
+              if (inMoon > 0 && warmWeight > 0.05) {
+                // Luna fría plateada / celeste hielo manteniendo cráteres intactos
+                nh = 207 / 360;
+                ns = Math.min(1, ss * 0.56);
+                nl = Math.min(0.96, ll * 1.10);
+              } else if (warmWeight > 0.06) {
+                // Enfría el reflejo cálido del piso y siluetas hacia luz lunar azul-plata
+                const blend = Math.min(1, warmWeight * 1.15);
+                nh = (deg * (1 - blend) + 210 * blend) / 360;
+                ns = ss * (1 - blend * 0.38);
+                nl = ll * (1 - blend * 0.04);
+              } else {
+                // Cielo nocturno azul zafiro más frío y profundo
+                nh = ((deg * 0.55) + (212 * 0.45)) / 360;
+                ns = Math.min(1, ss * 1.08);
+                nl = ll * 0.94;
+              }
+            } else if (mood === "red") {
+              if (inMoon > 0 && warmWeight > 0.05) {
+                // Luna de sangre carmesí intensa con alto contraste de cráteres
+                nh = 3 / 360;
+                ns = Math.min(1, ss * 1.24 + 0.08);
+                nl = Math.max(0.06, ll * 0.84);
+              } else if (warmWeight > 0.06) {
+                // Piso y bordes cálidos hacia rojo rubí / terracota profundo
+                const blend = Math.min(1, warmWeight * 1.15);
+                nh = (deg * (1 - blend) + 6 * blend) / 360;
+                ns = Math.min(1, ss * (1 + blend * 0.22));
+                nl = ll * (1 - blend * 0.12);
+              } else {
+                // Cielo más oscuro y dramático para resaltar el eclipse rojo
+                nl = ll * 0.86;
+                ns = ss * 0.88;
+              }
+            } else if (mood === "nocturne") {
+              // Noche profunda cinematográfica: sombras densas, luna dorada tenue
+              nl = Math.pow(ll, 1.18);
+              ns = ss * 0.72;
+              if (inMoon > 0 && warmWeight > 0.05) {
+                nh = 36 / 360;
+                ns = ss * 0.62;
+                nl = Math.min(0.92, ll * 0.95);
+              }
+            }
+
+            const [nr, ng, nb] = hslToRgb(nh, Math.max(0, Math.min(1, ns)), Math.max(0, Math.min(1, nl)));
+            d[idx] = nr;
+            d[idx + 1] = ng;
+            d[idx + 2] = nb;
+          }
+        }
+        octx.putImageData(imgData, 0, 0);
+      } catch (err) {
+        // Fallback seguro (por ejemplo abriendo index.html directo con file://)
+        octx.save();
+        if (mood === "cold") {
+          octx.globalCompositeOperation = "color";
+          octx.fillStyle = "rgba(86, 172, 245, 0.85)";
+          octx.fillRect(0, 0, w, h);
+          octx.globalCompositeOperation = "screen";
+          const g = octx.createRadialGradient(moonCx, moonCy, 0, moonCx, moonCy, moonR * 1.5);
+          g.addColorStop(0, "rgba(180, 226, 255, 0.55)");
+          g.addColorStop(1, "rgba(120, 190, 255, 0)");
+          octx.fillStyle = g;
+          octx.fillRect(0, 0, w, h);
+        } else if (mood === "red") {
+          octx.globalCompositeOperation = "multiply";
+          octx.fillStyle = "rgba(215, 78, 72, 0.78)";
+          octx.fillRect(0, 0, w, h);
+          octx.globalCompositeOperation = "color";
+          octx.fillStyle = "rgba(215, 32, 28, 0.55)";
+          octx.fillRect(0, 0, w, h);
+        } else if (mood === "nocturne") {
+          octx.globalCompositeOperation = "multiply";
+          octx.fillStyle = "rgba(130, 152, 172, 0.82)";
+          octx.fillRect(0, 0, w, h);
+        }
+        octx.restore();
+      }
+
+      filteredBackdropCache[mood] = off;
+      return off;
+    }
+
+    function drawCleanPostcardBackdrop(ctx, W, H, isStory, mood) {
+      const isNocturne = mood === "nocturne";
       if (state.postcardBgImg) {
-        const img = state.postcardBgImg;
-        const sw = img.naturalWidth || img.width;
-        const sh = img.naturalHeight || img.height;
+        const src = getFilteredBackdropCanvas(state.postcardBgImg, mood);
+        const sw = src.naturalWidth || src.width;
+        const sh = src.naturalHeight || src.height;
         const drawW = W;
         const drawH = (sh / sw) * drawW;
 
+        let moonPosX = W * 0.8264;
+        let moonPosY = H * 0.1320;
+
         if (isStory && drawH < H - 4) {
-          // Extiende suavemente el cielo nocturno hacia arriba solo si la imagen es más baja que 9:16
           const skyExt = ctx.createLinearGradient(0, 0, 0, H);
           skyExt.addColorStop(0, isNocturne ? "#031018" : "#041822");
           skyExt.addColorStop(0.46, "#062230");
@@ -1186,29 +1362,87 @@
           ctx.fillRect(0, 0, W, H);
 
           const artY = H - drawH;
-          ctx.drawImage(img, 0, artY, drawW, drawH);
-
-          const seamBlend = ctx.createLinearGradient(0, artY - 40, 0, artY + 260);
-          seamBlend.addColorStop(0, isNocturne ? "rgba(3, 16, 24, 1)" : "rgba(4, 24, 34, 1)");
-          seamBlend.addColorStop(0.32, "rgba(6, 34, 48, 0.85)");
-          seamBlend.addColorStop(1, "rgba(6, 34, 48, 0)");
-          ctx.fillStyle = seamBlend;
-          ctx.fillRect(0, artY - 40, W, 300);
+          ctx.drawImage(src, 0, artY, drawW, drawH);
         } else if (!isStory && drawH > H + 4) {
-          // En formato cuadrado (1:1) con fondo vertical 9:16, ancla la escena abajo para conservar pareja y banco
-          ctx.drawImage(img, 0, H - drawH, drawW, drawH);
+          // En Post (1:1): ancla abajo para conservar pareja/banco/PARALEIA y compone la luna arriba a la derecha sin corte visible
+          ctx.drawImage(src, 0, H - drawH, drawW, drawH);
+
+          const topStripSrcY = Math.round(sh * 0.042);
+          const topStripH = Math.round(sh * 0.175);
+          const destH = Math.round((topStripH / sw) * W);
+          const stripCanvas = document.createElement("canvas");
+          stripCanvas.width = W;
+          stripCanvas.height = destH;
+          const sctx = stripCanvas.getContext("2d");
+          sctx.drawImage(src, 0, topStripSrcY, sw, topStripH, 0, 0, W, destH);
+          sctx.globalCompositeOperation = "destination-in";
+          const fade = sctx.createLinearGradient(0, 0, 0, destH);
+          fade.addColorStop(0, "rgba(0,0,0,1)");
+          fade.addColorStop(0.68, "rgba(0,0,0,1)");
+          fade.addColorStop(1, "rgba(0,0,0,0)");
+          sctx.fillStyle = fade;
+          sctx.fillRect(0, 0, W, destH);
+          ctx.drawImage(stripCanvas, 0, 0);
+
+          moonPosY = (sh * 0.1320 - topStripSrcY) * (W / sw);
         } else {
-          drawImageCover(ctx, img, 0, 0, W, H);
+          drawImageCover(ctx, src, 0, 0, W, H);
         }
 
-        if (isNocturne) {
-          ctx.fillStyle = "rgba(3, 16, 26, 0.22)";
+        // Atmósfera extra según el filtro elegido (halo lunar, light leak, viñeta y grano)
+        ctx.save();
+        if (mood === "analog") {
+          const leak = ctx.createLinearGradient(0, 0, W * 0.11, 0);
+          leak.addColorStop(0, "rgba(232, 65, 44, 0.34)");
+          leak.addColorStop(0.55, "rgba(255, 126, 51, 0.08)");
+          leak.addColorStop(1, "rgba(255, 126, 51, 0)");
+          ctx.globalCompositeOperation = "screen";
+          ctx.fillStyle = leak;
+          ctx.fillRect(0, 0, W * 0.11, H);
+        } else if (mood === "cold") {
+          ctx.globalCompositeOperation = "screen";
+          const coldHalo = ctx.createRadialGradient(moonPosX, moonPosY, 20, moonPosX, moonPosY, W * 0.36);
+          coldHalo.addColorStop(0, "rgba(175, 225, 255, 0.34)");
+          coldHalo.addColorStop(0.45, "rgba(92, 168, 240, 0.14)");
+          coldHalo.addColorStop(1, "rgba(92, 168, 240, 0)");
+          ctx.fillStyle = coldHalo;
+          ctx.fillRect(0, 0, W, H);
+        } else if (mood === "red") {
+          ctx.globalCompositeOperation = "screen";
+          const redHalo = ctx.createRadialGradient(moonPosX, moonPosY, 18, moonPosX, moonPosY, W * 0.38);
+          redHalo.addColorStop(0, "rgba(255, 62, 48, 0.42)");
+          redHalo.addColorStop(0.45, "rgba(190, 24, 24, 0.16)");
+          redHalo.addColorStop(1, "rgba(190, 24, 24, 0)");
+          ctx.fillStyle = redHalo;
+          ctx.fillRect(0, 0, W, H);
+
+          const redLeak = ctx.createLinearGradient(0, 0, W * 0.15, 0);
+          redLeak.addColorStop(0, "rgba(220, 32, 28, 0.46)");
+          redLeak.addColorStop(0.55, "rgba(180, 22, 28, 0.14)");
+          redLeak.addColorStop(1, "rgba(180, 22, 28, 0)");
+          ctx.fillStyle = redLeak;
+          ctx.fillRect(0, 0, W * 0.15, H);
+        } else if (mood === "nocturne") {
+          const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.25, W * 0.5, H * 0.5, H * 0.72);
+          vig.addColorStop(0, "rgba(2, 10, 16, 0)");
+          vig.addColorStop(1, "rgba(2, 8, 14, 0.52)");
+          ctx.fillStyle = vig;
           ctx.fillRect(0, 0, W, H);
         }
+
+        // Grano sutil de película 35mm
+        const pattern = ctx.createPattern(getGrainTile(), "repeat");
+        if (pattern) {
+          ctx.globalCompositeOperation = "overlay";
+          ctx.globalAlpha = mood === "analog" ? 0.35 : 0.28;
+          ctx.fillStyle = pattern;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
       } else {
         drawIsolatedBenchScene(ctx, W, H, {
-          deeperSky: isNocturne,
-          extraStars: isNocturne,
+          deeperSky: isNocturne || mood === "red",
+          extraStars: isNocturne || mood === "cold",
           horizonRatio: isStory ? 0.785 : 0.73,
           moonXRatio: 0.82,
           moonYRatio: isStory ? 0.13 : 0.17,
@@ -1237,21 +1471,64 @@
       const isLongLyric = lyric.length > 42;
 
       // =======================================================================
-      // ESTILOS 1 & 2: ANALÓGICO Y NOCTURNO (TIPOGRAFÍA MANUSCRITA)
+      // ESTILOS VISUALES: ANALÓGICO · LUNA FRÍA · LUNA ROJA · NOCTURNO
       // =======================================================================
-      const isNocturne = state.mood === "nocturne";
-      drawCleanPostcardBackdrop(ctx, W, H, isStory, isNocturne);
+      const mood = state.mood || "analog";
+      const moodTheme = {
+        analog: {
+          textColor: "#f6e8d5",
+          shadowColor: "rgba(245, 158, 66, 0.34)",
+          shadowBlur: 28,
+          divider: "rgba(245, 158, 66, 0.85)",
+          footerColor: "rgba(246, 232, 213, 0.88)",
+          weight: 700
+        },
+        cold: {
+          textColor: "#eef6ff",
+          shadowColor: "rgba(126, 200, 255, 0.40)",
+          shadowBlur: 30,
+          divider: "rgba(148, 212, 255, 0.86)",
+          footerColor: "rgba(224, 240, 255, 0.88)",
+          weight: 600
+        },
+        red: {
+          textColor: "#fdece4",
+          shadowColor: "rgba(235, 58, 46, 0.44)",
+          shadowBlur: 30,
+          divider: "rgba(238, 72, 56, 0.90)",
+          footerColor: "rgba(252, 224, 216, 0.88)",
+          weight: 700
+        },
+        nocturne: {
+          textColor: "#f3eadc",
+          shadowColor: "rgba(4, 14, 20, 0.85)",
+          shadowBlur: 24,
+          divider: "rgba(232, 198, 142, 0.72)",
+          footerColor: "rgba(240, 230, 214, 0.82)",
+          weight: 600
+        }
+      }[mood] || {
+        textColor: "#f6e8d5",
+        shadowColor: "rgba(245, 158, 66, 0.34)",
+        shadowBlur: 28,
+        divider: "rgba(245, 158, 66, 0.85)",
+        footerColor: "rgba(246, 232, 213, 0.88)",
+        weight: 700
+      };
+
+      drawCleanPostcardBackdrop(ctx, W, H, isStory, mood);
 
       // Tipografía manuscrita en el cielo despejado
-      const quoteCenterY = isStory ? H * 0.34 : (state.postcardBgImg ? H * 0.23 : H * 0.29);
+      const quoteCenterY = isStory ? H * 0.34 : (state.postcardBgImg ? H * 0.31 : H * 0.29);
+      const quoteCenterX = (!isStory && state.postcardBgImg) ? W * 0.44 : W * 0.5;
+      const quoteMaxW = (!isStory && state.postcardBgImg) ? W * 0.68 : W * 0.78;
       const fontSize = isStory
         ? (isLongLyric ? 76 : 96)
-        : (isLongLyric ? 60 : 78);
-      const fontWeight = isNocturne ? 600 : 700;
-      const fontDecl = `${fontWeight} ${fontSize}px "Caveat", cursive`;
+        : (isLongLyric ? 56 : 72);
+      const fontDecl = `${moodTheme.weight} ${fontSize}px "Caveat", cursive`;
       const lineHeight = fontSize * 1.14;
 
-      const textBackplate = ctx.createRadialGradient(W * 0.5, quoteCenterY, 30, W * 0.5, quoteCenterY, W * 0.58);
+      const textBackplate = ctx.createRadialGradient(quoteCenterX, quoteCenterY, 30, quoteCenterX, quoteCenterY, W * 0.54);
       textBackplate.addColorStop(0, "rgba(4, 18, 26, 0.42)");
       textBackplate.addColorStop(1, "rgba(4, 18, 26, 0)");
       ctx.fillStyle = textBackplate;
@@ -1259,26 +1536,26 @@
 
       ctx.save();
       ctx.font = fontDecl;
-      ctx.fillStyle = "#f6e8d5";
+      ctx.fillStyle = moodTheme.textColor;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.shadowColor = isNocturne ? "rgba(4, 14, 20, 0.8)" : "rgba(245, 158, 66, 0.32)";
-      ctx.shadowBlur = isNocturne ? 24 : 28;
+      ctx.shadowColor = moodTheme.shadowColor;
+      ctx.shadowBlur = moodTheme.shadowBlur;
       ctx.shadowOffsetY = 4;
 
-      const lines = wrapText(ctx, quoted, W * 0.78);
+      const lines = wrapText(ctx, quoted, quoteMaxW);
       const startY = quoteCenterY - ((lines.length - 1) * lineHeight) / 2;
       lines.forEach((line, idx) => {
-        ctx.fillText(line, W / 2, startY + idx * lineHeight);
+        ctx.fillText(line, quoteCenterX, startY + idx * lineHeight);
       });
 
       const sepY = startY + lines.length * lineHeight + 22;
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = "rgba(245, 158, 66, 0.82)";
+      ctx.strokeStyle = moodTheme.divider;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(W / 2 - 42, sepY);
-      ctx.lineTo(W / 2 + 42, sepY);
+      ctx.moveTo(quoteCenterX - 42, sepY);
+      ctx.lineTo(quoteCenterX + 42, sepY);
       ctx.stroke();
       ctx.restore();
 
@@ -1286,7 +1563,7 @@
       if (state.postcardBgImg) {
         ctx.save();
         ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(246, 232, 213, 0.88)";
+        ctx.fillStyle = moodTheme.footerColor;
         ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
         ctx.shadowBlur = 10;
         ctx.font = `500 ${isStory ? 19 : 17}px "Montserrat", sans-serif`;
@@ -1301,7 +1578,7 @@
 
         ctx.save();
         ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(246, 232, 213, 0.92)";
+        ctx.fillStyle = moodTheme.footerColor;
         ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
         ctx.shadowBlur = 12;
         ctx.font = `600 ${isStory ? 22 : 19}px "Montserrat", sans-serif`;
@@ -1382,14 +1659,14 @@
         try {
           const dataUrl = canvas.toDataURL("image/png", 1.0);
           const link = document.createElement("a");
-          link.download = `paraleia-figuras-perfectas-${state.format}.png`;
+          link.download = `paraleia-figuras-perfectas-${state.format}-${state.mood}.png`;
           link.href = dataUrl;
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
           showToast("¡Postal descargada en PNG HD! Lista para tus Stories.");
         } catch (err) {
-          showToast("No se pudo exportar la postal. Probá cargando el fondo desde el botón del estudio.");
+          showToast("No se pudo exportar la postal. Probá abrir la página desde tu navegador.");
         }
       }
 
