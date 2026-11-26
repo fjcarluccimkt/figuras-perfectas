@@ -350,18 +350,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Botón discreto para probar portada local en vivo -->
-        <div class="mt-4 flex justify-center">
-          <label for="hero-cover-input"
-                 class="cursor-pointer min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-cream/15 hover:border-moon-400/55 text-cream/80 hover:text-moon-300 text-xs font-medium transition-all shadow-md active:scale-95">
-            <svg class="w-4 h-4 text-moon-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span id="hero-upload-label">Cargar portada original para probar</span>
-          </label>
-          <input id="hero-cover-input" type="file" accept="image/*" class="hidden" />
-        </div>
       </div>
 
       <!-- Bloque Plataformas y CTAs (debajo de la portada en móvil, columna derecha inferior en desktop) -->
@@ -428,24 +416,7 @@
                       class="block w-auto h-auto max-w-full max-h-[46dvh] lg:max-h-[62dvh] object-contain"></canvas>
             </div>
 
-            <!-- Botón discreto para cargar fondo limpio personalizado (fondo-postal.png) -->
-            <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <label for="postcard-bg-input"
-                     class="cursor-pointer min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-full glass-card border border-cream/15 hover:border-moon-400/55 text-cream/80 hover:text-moon-300 text-xs font-medium transition-all active:scale-95">
-                <svg class="w-3.5 h-3.5 text-moon-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
-                </svg>
-                <span id="postcard-bg-label">Cargar fondo limpio (fondo-postal.png)</span>
-              </label>
-              <input id="postcard-bg-input" type="file" accept="image/*" class="hidden" />
-
-              <button id="btn-reset-bg" type="button"
-                      class="hidden min-h-[44px] px-3.5 py-2 rounded-full bg-night-950/75 border border-cream/15 hover:border-cream/35 text-cream/75 hover:text-cream text-xs transition-all">
-                Usar ilustración
-              </button>
-            </div>
-
-            <p class="text-[11px] text-cream/55 mt-2 text-center">
+            <p class="text-[11px] text-cream/55 mt-3 text-center">
               Vista previa en vivo · Exportación PNG HD (1080px)
             </p>
           </div>
@@ -1086,57 +1057,41 @@
     }
 
     // =========================================================================
-    // 4. CARGA INDEPENDIENTE DE IMÁGENES (HERO vs. FONDO LIMPIO DE POSTAL)
+    // 4. CARGA INDEPENDIENTE DE IMÁGENES (HERO vs. FONDO DE POSTAL)
     // =========================================================================
-    function applyHeroCover(imgElement, srcUrl, notify = false) {
+    function applyHeroCover(imgElement, srcUrl) {
       state.heroCoverImg = imgElement;
       const heroImg = document.getElementById("hero-cover-img");
       const heroFallback = document.getElementById("hero-fallback-canvas");
-      const uploadLabel = document.getElementById("hero-upload-label");
 
       if (heroImg && heroFallback) {
         heroImg.src = srcUrl;
         heroImg.classList.remove("hidden");
         heroFallback.classList.add("hidden");
       }
-      if (uploadLabel) {
-        uploadLabel.textContent = "Cambiar portada";
-      }
-      if (notify) {
-        showToast("Portada original cargada en la vista previa.");
-      }
     }
 
-    function applyPostcardBg(imgElement, notify = false) {
+    function applyPostcardBg(imgElement) {
       state.postcardBgImg = imgElement;
-      const label = document.getElementById("postcard-bg-label");
-      const resetBtn = document.getElementById("btn-reset-bg");
-
-      if (label) label.textContent = "Cambiar fondo limpio";
-      if (resetBtn) resetBtn.classList.remove("hidden");
-
       renderPostalCanvas();
-      if (notify) {
-        showToast("Fondo limpio cargado para armar tu postal.");
-      }
     }
 
     function initAssetLoaders() {
       renderHeroFallback();
 
-      // Auto-carga portada del Hero: ./portada.png -> ./1000352196.png
+      // Auto-carga portada del Hero: ./portada.jpg -> ./portada.png -> ./1000352196.png
       let coverIdx = 0;
       function tryHeroCover() {
         if (coverIdx >= CONFIG.coverCandidates.length) return;
         const url = CONFIG.coverCandidates[coverIdx++];
         const img = new Image();
-        img.onload = () => applyHeroCover(img, url, false);
+        img.onload = () => applyHeroCover(img, url);
         img.onerror = () => tryHeroCover();
         img.src = url;
       }
       tryHeroCover();
 
-      // Auto-carga fondo limpio de postal: ./fondo-postal.png
+      // Auto-carga fondo de postal: ./fondo-postal.png
       let bgIdx = 0;
       function tryPostcardBg() {
         if (bgIdx >= CONFIG.postcardBgCandidates.length) {
@@ -1145,59 +1100,11 @@
         }
         const url = CONFIG.postcardBgCandidates[bgIdx++];
         const img = new Image();
-        img.onload = () => applyPostcardBg(img, false);
+        img.onload = () => applyPostcardBg(img);
         img.onerror = () => tryPostcardBg();
         img.src = url;
       }
       tryPostcardBg();
-
-      // Selector manual para probar portada en el Hero
-      const heroInput = document.getElementById("hero-cover-input");
-      if (heroInput) {
-        heroInput.addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => applyHeroCover(img, ev.target.result, true);
-            img.onerror = () => showToast("No se pudo leer la imagen. Probá con PNG o JPG.");
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      // Selector manual para probar fondo limpio en el Estudio de Postales
-      const bgInput = document.getElementById("postcard-bg-input");
-      if (bgInput) {
-        bgInput.addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => applyPostcardBg(img, true);
-            img.onerror = () => showToast("No se pudo leer la imagen. Probá con PNG o JPG.");
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      // Resetear a ilustración procedural
-      const resetBgBtn = document.getElementById("btn-reset-bg");
-      if (resetBgBtn) {
-        resetBgBtn.addEventListener("click", () => {
-          state.postcardBgImg = null;
-          resetBgBtn.classList.add("hidden");
-          const label = document.getElementById("postcard-bg-label");
-          if (label) label.textContent = "Cargar fondo limpio (fondo-postal.png)";
-          if (bgInput) bgInput.value = "";
-          renderPostalCanvas();
-          showToast("Volviste a la escena nocturna ilustrada.");
-        });
-      }
     }
 
     // =========================================================================
@@ -1263,8 +1170,13 @@
     function drawCleanPostcardBackdrop(ctx, W, H, isStory, isNocturne) {
       if (state.postcardBgImg) {
         const img = state.postcardBgImg;
-        if (isStory) {
-          // Extiende suavemente el cielo nocturno hacia arriba para no recortar a la pareja
+        const sw = img.naturalWidth || img.width;
+        const sh = img.naturalHeight || img.height;
+        const drawW = W;
+        const drawH = (sh / sw) * drawW;
+
+        if (isStory && drawH < H - 4) {
+          // Extiende suavemente el cielo nocturno hacia arriba solo si la imagen es más baja que 9:16
           const skyExt = ctx.createLinearGradient(0, 0, 0, H);
           skyExt.addColorStop(0, isNocturne ? "#031018" : "#041822");
           skyExt.addColorStop(0.46, "#062230");
@@ -1273,10 +1185,6 @@
           ctx.fillStyle = skyExt;
           ctx.fillRect(0, 0, W, H);
 
-          const sw = img.naturalWidth || img.width;
-          const sh = img.naturalHeight || img.height;
-          const drawW = W;
-          const drawH = (sh / sw) * drawW;
           const artY = H - drawH;
           ctx.drawImage(img, 0, artY, drawW, drawH);
 
@@ -1286,8 +1194,16 @@
           seamBlend.addColorStop(1, "rgba(6, 34, 48, 0)");
           ctx.fillStyle = seamBlend;
           ctx.fillRect(0, artY - 40, W, 300);
+        } else if (!isStory && drawH > H + 4) {
+          // En formato cuadrado (1:1) con fondo vertical 9:16, ancla la escena abajo para conservar pareja y banco
+          ctx.drawImage(img, 0, H - drawH, drawW, drawH);
         } else {
           drawImageCover(ctx, img, 0, 0, W, H);
+        }
+
+        if (isNocturne) {
+          ctx.fillStyle = "rgba(3, 16, 26, 0.22)";
+          ctx.fillRect(0, 0, W, H);
         }
       } else {
         drawIsolatedBenchScene(ctx, W, H, {
@@ -1325,9 +1241,9 @@
       // =======================================================================
       const isNocturne = state.mood === "nocturne";
       drawCleanPostcardBackdrop(ctx, W, H, isStory, isNocturne);
-// ... existing code ... -->
+
       // Tipografía manuscrita en el cielo despejado
-      const quoteCenterY = isStory ? H * 0.34 : H * 0.29;
+      const quoteCenterY = isStory ? H * 0.34 : (state.postcardBgImg ? H * 0.23 : H * 0.29);
       const fontSize = isStory
         ? (isLongLyric ? 76 : 96)
         : (isLongLyric ? 60 : 78);
@@ -1366,21 +1282,32 @@
       ctx.stroke();
       ctx.restore();
 
-      // Pie sutil al fondo
-      const footerShade = ctx.createLinearGradient(0, H - 170, 0, H);
-      footerShade.addColorStop(0, "rgba(4, 16, 24, 0)");
-      footerShade.addColorStop(1, "rgba(4, 16, 24, 0.78)");
-      ctx.fillStyle = footerShade;
-      ctx.fillRect(0, H - 170, W, 170);
+      // Pie sutil al fondo (la plantilla fondo-postal.png ya incluye el logo PARALEIA)
+      if (state.postcardBgImg) {
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(246, 232, 213, 0.88)";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+        ctx.shadowBlur = 10;
+        ctx.font = `500 ${isStory ? 19 : 17}px "Montserrat", sans-serif`;
+        ctx.fillText("F I G U R A S  P E R F E C T A S", W / 2, H - 46);
+        ctx.restore();
+      } else {
+        const footerShade = ctx.createLinearGradient(0, H - 170, 0, H);
+        footerShade.addColorStop(0, "rgba(4, 16, 24, 0)");
+        footerShade.addColorStop(1, "rgba(4, 16, 24, 0.78)");
+        ctx.fillStyle = footerShade;
+        ctx.fillRect(0, H - 170, W, 170);
 
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(246, 232, 213, 0.92)";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
-      ctx.shadowBlur = 12;
-      ctx.font = `600 ${isStory ? 22 : 19}px "Montserrat", sans-serif`;
-      ctx.fillText("P A R A L E I A  ·  FIGURAS PERFECTAS", W / 2, isStory ? H - 76 : H - 50);
-      ctx.restore();
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(246, 232, 213, 0.92)";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+        ctx.shadowBlur = 12;
+        ctx.font = `600 ${isStory ? 22 : 19}px "Montserrat", sans-serif`;
+        ctx.fillText("P A R A L E I A  ·  FIGURAS PERFECTAS", W / 2, isStory ? H - 76 : H - 50);
+        ctx.restore();
+      }
     }
 
     // =========================================================================
